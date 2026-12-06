@@ -5,11 +5,10 @@
 Run with the Python of the build environment (the one PyInstaller used), after
 PyInstaller and before packing:
 
-    python packaging/collect_licenses.py --bundle DIR --python DIR [--appimage]
+    python packaging/collect_licenses.py --bundle DIR --python DIR
 
 --bundle   the program folder built by PyInstaller
 --python   the unpacked python-build-standalone "python" folder (packaging/fetch_python.py)
---appimage also add the notices of the AppImage runtime (Linux AppImage only)
 
 Every binary in the bundle must belong to a known component (the program's Python, Qt and
 PySide6, one of the bundled Python packages – matplotlib, NumPy, Pillow, lxml and others –,
@@ -353,7 +352,7 @@ def classify(bundle: Path) -> dict[str, list[Path]]:
 # -- texts ------------------------------------------------------------------------------
 
 
-def sources_text(version: str, versions: dict[str, str], appimage: bool) -> str:
+def sources_text(version: str, versions: dict[str, str]) -> str:
     platform = "windows" if WINDOWS else "linux"
     release = f"{PROJECT_URL}/releases/tag/v{version}"
     lines = [
@@ -383,7 +382,7 @@ def sources_text(version: str, versions: dict[str, str], appimage: bool) -> str:
         "",
     ]
     for source in PINS["sources"]:
-        if platform in source["packages"] or (appimage and "appimage" in source["packages"]):
+        if platform in source["packages"]:
             lines += [
                 f"  {source['name']}",
                 f"    {source['covers']}",
@@ -408,7 +407,7 @@ def sources_text(version: str, versions: dict[str, str], appimage: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def readme_text(groups: dict[str, list[Path]], system_packages: list[str], appimage: bool) -> str:
+def readme_text(groups: dict[str, list[Path]], system_packages: list[str]) -> str:
     lines = [
         "Licences of Abfindungsoptimierer and of the components in this package",
         "======================================================================",
@@ -432,8 +431,6 @@ def readme_text(groups: dict[str, list[Path]], system_packages: list[str], appim
         lines.append("system-libraries/           Linux system libraries included in this package")
     if "msvc" in groups:
         lines.append("microsoft/                 Microsoft Visual C++ runtime")
-    if appimage:
-        lines.append("appimage-runtime/           The AppImage runtime that starts this AppImage")
     return "\n".join(lines) + "\n"
 
 
@@ -441,7 +438,6 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--bundle", type=Path, required=True)
     parser.add_argument("--python", type=Path, required=True)
-    parser.add_argument("--appimage", action="store_true")
     args = parser.parse_args()
     bundle: Path = args.bundle.resolve()
     out = bundle / "licenses"
@@ -477,9 +473,6 @@ def main() -> int:
     for package in PACKAGES:
         files += distribution_license_files(package, out / "packages" / package)
     files += distribution_license_files("pyinstaller", out / "pyinstaller")
-    if args.appimage:
-        for file in sorted((PACKAGING / "licenses" / "appimage-runtime").iterdir()):
-            files.append((file, out / "appimage-runtime" / file.name))
     copy_tree_files(files)
 
     system_packages: list[str] = []
@@ -503,8 +496,8 @@ def main() -> int:
     version_lines = [f"Python {sys.version.split()[0]} ({python_build})"]
     version_lines += [f"{name} {v}" for name, v in versions.items()]
     (out / "VERSIONS.txt").write_text("\n".join(version_lines) + "\n", encoding="utf-8")
-    (out / "SOURCES.txt").write_text(sources_text(version, versions, args.appimage), "utf-8")
-    (out / "README.txt").write_text(readme_text(groups, system_packages, args.appimage), "utf-8")
+    (out / "SOURCES.txt").write_text(sources_text(version, versions), "utf-8")
+    (out / "README.txt").write_text(readme_text(groups, system_packages), "utf-8")
 
     counts = ", ".join(f"{g}: {len(p)}" for g, p in sorted(groups.items()))
     print(f"Licences collected in {out} ({counts}; system packages: {len(system_packages)})")

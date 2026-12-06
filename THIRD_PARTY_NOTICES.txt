@@ -26,7 +26,7 @@ Pakete zum Download: https://github.com/lorenzzhao/abfindungsoptimierer/releases
     abfindungsoptimierer-<version>-source.tar.gz on each release page). It does NOT contain the third-party
     components: pip installs them separately from PyPI, each with its own license files.
 
-  - As standalone programs for Linux (AppImage, tar.gz, Debian package .deb) and for Windows
+  - As standalone programs for Linux (tar.gz, Debian package .deb) and for Windows
     (installer, portable ZIP), built with PyInstaller. The .deb contains the same program folder
     as the tar.gz (in /opt/abfindungsoptimierer, with its licenses folder). These DO contain the components of
     sections 2 and 3 and follow section 5. Every package has a "licenses" folder with all
@@ -132,12 +132,6 @@ Microsoft Visual C++ runtime (Windows packages only)
   the Windows binaries of Python, Qt, NumPy and the other components and count as System
   Libraries in the sense of the GPL-3.0 (section 1).
 
-AppImage runtime (Linux AppImage only)
-  The AppImage file starts with the AppImage type 2 runtime (MIT,
-  https://github.com/AppImage/type2-runtime), which statically contains libfuse 3.15
-  (LGPL-2.1), squashfuse (BSD-2-Clause), zstd (BSD-3-Clause), zlib (Zlib),
-  mimalloc (MIT) and musl libc (MIT); see licenses/appimage-runtime/.
-
 Inno Setup (Windows installer only)
   The installer is made with Inno Setup (Inno Setup License, permissive). Its setup
   program only installs and uninstalls this program.
@@ -163,17 +157,15 @@ GPL-3.0 (the program itself)
     on the same release page as the packages (https://github.com/lorenzzhao/abfindungsoptimierer/releases), which is equivalent
     access to the source code from the same place (GPL-3.0, section 6d).
 
-LGPL-3.0 (Qt and Qt for Python) and LGPL-2.1 (libfuse in the AppImage runtime)
-  - licenses/ contains the LGPL-3.0 and the GPL-3.0 it builds on; the AppImage also
-    contains the LGPL-2.1 (licenses/appimage-runtime/).
+LGPL-3.0 (Qt and Qt for Python)
+  - licenses/ contains the LGPL-3.0 and the GPL-3.0 it builds on.
   - The About dialog shows Qt's copyright notice and links both licenses.
   - The programs are built in folder mode, so the Qt libraries are ordinary files in the
-    _internal/PySide6 folder and can be replaced with modified versions. The AppImage
-    runtime can be rebuilt with a modified libfuse from its source code.
+    _internal/PySide6 folder and can be replaced with modified versions.
   - The unchanged source code of exactly the bundled versions of Qt (qtbase, qtsvg,
-    qtwayland), Qt for Python (pyside-setup), the AppImage runtime and libfuse is
+    qtwayland) and Qt for Python (pyside-setup) is
     downloaded by the build into release/sources/ and attached to the same release page
-    as the packages (LGPL-3.0 section 4d / GPL-3.0 section 6d; LGPL-2.1 section 6);
+    as the packages (LGPL-3.0 section 4d / GPL-3.0 section 6d);
     licenses/SOURCES.txt lists the archives with their checksums. The versions
     are pinned in packaging/pins.json and packaging/release-constraints.txt.
 

@@ -106,7 +106,7 @@ def _is_root(dest: str) -> bool:
 
 
 # Linux libraries that every desktop provides and that must match the host system
-# (following the AppImage project's exclude list); bundling old copies breaks fonts and
+# (following the exclude list of the AppImage project); bundling old copies breaks fonts and
 # display connections on newer systems. GLib, the C++ runtime and zlib are on every
 # desktop too; leaving them out also keeps their dependencies (GnuTLS and others) out.
 HOST_LIBS = re.compile(

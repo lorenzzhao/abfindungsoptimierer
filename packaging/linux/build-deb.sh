@@ -45,7 +45,7 @@ done
 
 # 3. menu entry, icons, appdata
 install -m 0644 packaging/linux/$NAME.desktop "$D/usr/share/applications/$NAME.desktop"
-install -m 0644 packaging/linux/$NAME.appdata.xml "$D/usr/share/metainfo/$NAME.appdata.xml"
+sed "s/@VERSION@/$VERSION/" packaging/linux/$NAME.appdata.xml > "$D/usr/share/metainfo/$NAME.appdata.xml"
 for size in 16 24 32 48 64 128 256 512; do
     install -Dm0644 "packaging/icons/app-icon-$size.png" "$D/usr/share/icons/hicolor/${size}x${size}/apps/$NAME.png"
 done

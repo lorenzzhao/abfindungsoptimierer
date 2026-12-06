@@ -222,6 +222,11 @@ def chart_gantt(fig: Figure, res, th: dict, focus_id: str | None = None) -> None
     start = date(s.options.horizon_start, 1, 1)
     end = date(s.options.horizon_end, 12, 31)
     persons = s.persons
+    # the Arbeitsuchendmeldung is due three months before the end: show it even if it lies before the horizon
+    early = [d for ps in persons for d, k in timeline_events(ps, res.ctx.timelines[ps.id], ())
+             if k.startswith("arbeitsuchend")]
+    if early and min(early) < start:
+        start = date(min(early).year, min(early).month, 1)
     used = set()
     overlay_used = set()
     # how many days a date label covers on this axis (about 8 characters at 6 pt plus a gap)

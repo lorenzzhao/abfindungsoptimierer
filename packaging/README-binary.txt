@@ -11,12 +11,11 @@ Fahrlässigkeit, Verletzung von Leben, Körper, Gesundheit und zwingende Vorschr
 
 Starten
 -------
-Linux:    ./abfindungsoptimierer          (AppImage: Datei ausführbar machen und starten)
+Linux:    ./abfindungsoptimierer
 Windows:  abfindungsoptimierer.exe
 
 Ohne Fenster (Ergebnis als JSON, optional PDF-Bericht):
 Linux:    ./abfindungsoptimierer-cli persoenlich.xml [--optimize] [--pdf bericht.pdf]
-          (AppImage: ./Abfindungsoptimierer-<Version>-x86_64.AppImage --cli …)
 Windows:  abfindungsoptimierer-cli.exe persoenlich.xml …
 Mit --help werden alle Optionen angezeigt, mit --version Version und Lizenz.
 

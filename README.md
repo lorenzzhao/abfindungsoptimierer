@@ -78,7 +78,7 @@ Linux (braucht Docker; baut in einem AlmaLinux-8-Container, läuft daher auch au
 packaging/linux/build-in-docker.sh
 ```
 
-Ergebnis in `release/`: `Abfindungsoptimierer-<Version>-x86_64.AppImage`, `abfindungsoptimierer-<Version>-linux-x86_64.tar.gz`,
+Ergebnis in `release/`: `abfindungsoptimierer-<Version>-linux-x86_64.tar.gz`,
 das Debian-/Ubuntu-Paket `abfindungsoptimierer_<Version>_amd64.deb` (wird auf dem Rechner mit `dpkg-deb` und `fakeroot` aus dem
 Programmordner gebaut, `packaging/linux/build-deb.sh`; Installation mit `sudo apt install ./abfindungsoptimierer_<Version>_amd64.deb`,
 Programm unter `/opt/abfindungsoptimierer`, Start mit `abfindungsoptimierer` bzw. `abfindungsoptimierer-cli`),
@@ -98,7 +98,7 @@ Nach einer Änderung am Icon (`abfindung/resources/app-icon.svg`): `QT_QPA_PLATF
 
 Programm und Quellcode werden an derselben Stelle zum Download angeboten, der Release-Seite von
 <https://github.com/lorenzzhao/abfindungsoptimierer>. Damit sind die Quellcode-Pflichten der GPL-3.0 (für das Programm)
-und der LGPL (Qt, Qt for Python, libiconv, libquadmath, libfuse) sowie der GCC-Laufzeit erfüllt („gleichwertiger Zugang
+und der LGPL (Qt, Qt for Python, libiconv, libquadmath) sowie der GCC-Laufzeit erfüllt („gleichwertiger Zugang
 an derselben Stelle“). Die Adresse steht in `abfindung/legal.py` (`SOURCE_URL`) und `packaging/pins.json`
 (`project_url`); der Build bricht ab, wenn beide nicht übereinstimmen.
 
@@ -114,7 +114,7 @@ an derselben Stelle“). Die Adresse steht in `abfindung/legal.py` (`SOURCE_URL`
    Versionsliste, `SHA256SUMS.txt` und jede Datei aus `release/sources/`:
 
    ```bash
-   gh release create v0.9.2 --title "Abfindungsoptimierer 0.9.2" release/*.AppImage release/*.tar.gz release/*.deb release/*.txt release/sources/*
+   gh release create v0.9.2 --title "Abfindungsoptimierer 0.9.2" release/*.tar.gz release/*.deb release/*.txt release/sources/*
    ```
 
 4. Die Quellarchive mindestens drei Jahre auf der Release-Seite lassen.

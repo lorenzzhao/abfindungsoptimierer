@@ -3,7 +3,7 @@
 """Download the source archives of the LGPL components in the release packages.
 
 The release workflow attaches them to every GitHub release, so the complete source code
-of Qt, PySide6 and the AppImage runtime's libfuse is available from the same place as
+of Qt and PySide6 is available from the same place as
 the packages (see THIRD_PARTY_NOTICES.txt, section 5, and licenses/SOURCES.txt).
 
 Usage:  python packaging/fetch_sources.py DEST

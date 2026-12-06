@@ -74,3 +74,21 @@ def test_gantt_rows_match_the_click_mapping(s, legal):
     n = len(r.settings.persons)
     assert list(fig.axes[0].get_yticks()) == [charts.ROW_GAP * i for i in range(n)]
     assert [t.get_text() for t in fig.axes[0].get_yticklabels()] == [p.label for p in reversed(r.settings.persons)]
+
+
+def test_arbeitsuchend_deadline_before_horizon_is_shown(s, legal):
+    """Leaving in the first quarter: the deadline lies in the year before the horizon and must still be drawn."""
+    for ps in s.persons:
+        ps.geplantes_ende = date(2027, 2, 28)
+        ps.vertragsschluss = date(2026, 6, 1)
+    s.options.horizon_auto, s.options.horizon_start = False, 2027
+    ps = s.persons[0]
+    r = run(s, legal)
+    assert r.ctx.timelines[ps.id].meldefrist.year == 2026
+    tl = r.ctx.timelines[ps.id]
+    fig = Figure()
+    charts.chart_gantt(fig, r, charts.LIGHT)
+    xmin = fig.axes[0].get_xlim()[0]
+    from matplotlib.dates import date2num
+    assert xmin <= date2num(tl.meldefrist)
+    assert tl.meldefrist.strftime("%d.%m.%y") in [t.get_text() for t in fig.axes[0].texts]
