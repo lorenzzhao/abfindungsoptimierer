@@ -144,6 +144,7 @@ def _for_year(d: dict, year: int):
 # Kinds of Gestaltungen: key -> (label in the GUI, art in the XML, default Gegenwert)
 GESTALTUNG_TYPEN = {
     "basisrente": ("Basisrente (Rürup)", "Basisrente", 1.0),
+    "avd": ("Altersvorsorgedepot (ab 2027)", "Altersvorsorgedepot", 1.0),
     "erhaltung": ("Erhaltungsaufwand (bestehende Mietobjekte)", "Erhaltungsaufwand", 1.0),
     "spende": ("Spende", "Spende", 0.0),
     "kauf": ("Immobilienkauf (vermietet)", "Immobilienkauf", 1.0),
@@ -173,7 +174,7 @@ class Gestaltung:
     gegenwert: float = 1.0
     name: str = ""                # sonstige: what it is
     abziehbar: float = 1.0        # sonstige: deductible share of the amount
-    person: str = ""              # sonstige: id of the person whose income is reduced
+    person: str = ""              # sonstige: id of the person whose income is reduced; avd: person of the contract
     kaufpreis: float = 0.0
     gebaeudeanteil: float = 0.8
     nebenkosten_anteil: float = 0.1
@@ -600,8 +601,9 @@ def from_personal(pd: PersonalData, legal) -> Settings:
         if typ is None:
             continue
         g = Gestaltung(typ=typ, jahr=m_.jahr, gegenwert=GESTALTUNG_TYPEN[typ][2], monat=1 if typ == "kauf" else 12)
-        if typ == "sonstige":
-            g.name = m_.bezeichnung
+        if typ in ("sonstige", "avd"):
+            if typ == "sonstige":
+                g.name = m_.bezeichnung
             g.person = m_.person or (s.persons[0].id if s.persons else "")
         if m_.afa_art:
             g.afa_art = m_.afa_art
@@ -909,7 +911,7 @@ def _massnahme_out(s: Settings, gid: str, g: Gestaltung) -> Massnahme:
     base = f"measures.items.{gid}"
     params = [MParam(name, getattr(g, name), PARAM_UNITS[name], s.origin_of(f"{base}.{name}")) for name in g.params()]
     return Massnahme(gid, GESTALTUNG_TYPEN[g.typ][1], g.jahr, g.name if g.typ == "sonstige" else GESTALTUNG_TYPEN[g.typ][0],
-                     params, person=g.person if g.typ == "sonstige" else None,
+                     params, person=g.person if g.typ in ("sonstige", "avd") else None,
                      afa_art=g.afa_art if g.typ == "kauf" else None)
 
 

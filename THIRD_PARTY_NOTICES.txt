@@ -26,8 +26,9 @@ Pakete zum Download: https://github.com/lorenzzhao/abfindungsoptimierer/releases
     abfindungsoptimierer-<version>-source.tar.gz on each release page). It does NOT contain the third-party
     components: pip installs them separately from PyPI, each with its own license files.
 
-  - As standalone programs for Linux (AppImage, tar.gz) and for Windows (installer,
-    portable ZIP), built with PyInstaller. These DO contain the components of
+  - As standalone programs for Linux (AppImage, tar.gz, Debian package .deb) and for Windows
+    (installer, portable ZIP), built with PyInstaller. The .deb contains the same program folder
+    as the tar.gz (in /opt/abfindungsoptimierer, with its licenses folder). These DO contain the components of
     sections 2 and 3 and follow section 5. Every package has a "licenses" folder with all
     license texts and notices, an exact version list (VERSIONS.txt) and the source code
     locations (SOURCES.txt).

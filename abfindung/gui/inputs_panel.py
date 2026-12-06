@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (QCheckBox, QComboBox, QGroupBox, QHBoxLayout, QLa
                              QVBoxLayout, QWidget)
 
 from ..dates import fmt_eur, month_index
+from ..engine.income_tax import AVD_START_YEAR
 from ..engine.settings import (GESTALTUNG_TYPEN, Settings, add_gestaltung, allowed_origins, apply_exit, gestaltungen,
                                is_program_derived, remove_gestaltung, set_basisrente_year, set_familienstand,
                                set_salary_mode)
@@ -665,6 +666,8 @@ class InputsPanel(QWidget):
         "kauf": "Bezogen auf die laufenden Netto-Kosten (Zinsen + Bewirtschaftung + Disagio − Miete). Kaufpreis, "
                 "Eigenkapital und Tilgung sind ohnehin Umschichtung.",
         "sonstige": "Anteil des Betrags, der als Vermögen oder persönlicher Wert erhalten bleibt.",
+        "avd": "100 % = gebundenes Vermögen ohne Wertverlust (bis zum Rentenalter gebunden, Auszahlung später steuerpflichtig); "
+               "gilt auch für die Zulage.",
     }
 
     def _gegenwert(self, gid: str, typ: str) -> NumberEdit:
@@ -719,7 +722,9 @@ class InputsPanel(QWidget):
         lay.addWidget(box)
         self.item_boxes[gid] = box
         top = QHBoxLayout()
-        risks = {"basisrente": ("gering", "Basisrente: gesetzlich vorgesehen; zertifizierter Vertrag; tatsächlicher Abfluss "
+        risks = {"avd": ("gering", "Altersvorsorgedepot: gesetzlich vorgesehen ab 2027; die Förderwerte sind noch nicht am "
+                         "Gesetzestext geprüft; Kapital bis zum Rentenalter gebunden.", ["R_Altersvorsorgedepot"]),
+                 "basisrente": ("gering", "Basisrente: gesetzlich vorgesehen; zertifizierter Vertrag; tatsächlicher Abfluss "
                                 "im Jahr.", ["R_Basisrente"]),
                  "erhaltung": ("gering, wenn echt", "Erhaltungsaufwand: keine Vorauszahlung ohne Leistung; Abgrenzung zu "
                                "Herstellungskosten.", ["R_Erhaltung"]),
@@ -762,18 +767,26 @@ class InputsPanel(QWidget):
         else:
             if g.typ == "sonstige":
                 self._add(v, TextEdit(f"{b}.name", "Bezeichnung", placeholder="z. B. Fortbildung, Steuerberatung …"))
+            if g.typ in ("sonstige", "avd"):
                 persons = self.s.persons[:2 if self.s.married else 1]
-                self._add(v, ChoiceEdit(f"{b}.person", "Mindert das Einkommen von", [(ps.id, ps.label) for ps in persons]))
+                self._add(v, ChoiceEdit(f"{b}.person", "Mindert das Einkommen von" if g.typ == "sonstige"
+                                        else "Vertrag von", [(ps.id, ps.label) for ps in persons]))
             self._add(v, IntEdit(f"{b}.jahr", "Jahr", y_lo, y_hi))
             tips = {"basisrente": self._tt(["R_Basisrente"], ["av_basisrente_hoechstbetrag_je_person"],
                                            "Bindet Vermögen bis zum Rentenbeginn; die Rente wird später versteuert "
                                            "(Steuerverschiebung). Bis zur Nullgrenze eines Jahres wirkt der Abzug fast "
                                            "vollständig."),
+                    "avd": self._tt(["R_Altersvorsorgedepot"], ["avd_foerderhoechstbetrag", "avd_zulage_satz_1",
+                                                                 "avd_zulage_satz_2", "avd_kinderzulage"],
+                                    "Ab 2027. Eigenbeitrag je Person und Jahr; gefördert bis 1.800 € (Zulage 50 % auf die "
+                                    "ersten 360 €, 25 % darüber, Kinderzulage je Kind). Eigenbeitrag und Zulage mindern das "
+                                    "zu versteuernde Einkommen, die Entlastung wird um die Zulage gekürzt. Die gesetzlichen "
+                                    "Werte sind noch nicht am Gesetzestext geprüft."),
                     "erhaltung": self._tt(["R_Erhaltung"]),
                     "spende": self._tt([], ["est_spenden_hoechstanteil"]),
                     "sonstige": self._tt([], text="Eigene Gestaltung: der abziehbare Anteil mindert das zu versteuernde "
                                          "Einkommen der gewählten Person im Jahr der Zahlung (ohne Höchstbetrag).")}
-            labels = {"basisrente": "Einmalbeitrag", "erhaltung": "Betrag", "spende": "Betrag", "sonstige": "Betrag"}
+            labels = {"basisrente": "Einmalbeitrag", "avd": "Einzahlung (Eigenbeitrag)", "erhaltung": "Betrag", "spende": "Betrag", "sonstige": "Betrag"}
             self._add(v, NumberEdit(f"{b}.betrag", labels[g.typ], 0, 300_000, 100, tooltip=tips[g.typ]))
             if g.typ == "sonstige":
                 self._add(v, NumberEdit(f"{b}.abziehbar", "Steuerlich abziehbar (Anteil des Betrags)", 0, 1, 0.05, 0, " %",
@@ -788,6 +801,8 @@ class InputsPanel(QWidget):
         self._add(v, self._gegenwert(gid, g.typ))
 
     def add_gestaltung(self, typ: str, year: int) -> None:
+        if typ == "avd":
+            year = max(year, AVD_START_YEAR)  # the Altersvorsorgedepot does not exist before 2027
         taken = {p.split(".")[2] for p in getattr(self, "baseline", {}) if p.startswith("measures.items.")}
         add_gestaltung(self.s, typ, year, _taken=taken)
         self.rebuild()

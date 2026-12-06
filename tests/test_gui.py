@@ -678,3 +678,26 @@ def test_legal_rules_cannot_be_loaded(app):
     finally:
         w.dirty = False
         w.close()
+
+
+def test_add_altersvorsorgedepot_gestaltung(app):
+    """The new kind starts in 2027 at the earliest, has a person choice and changes the result."""
+    from abfindung.gui.main_window import MainWindow
+
+    w = MainWindow(str(PERSONAL), dark=False)
+    try:
+        before = w.res.saldo
+        w.inputs.add_gestaltung("avd", 2026)
+        gid = next(g for g, it in w.s.measures.items.items() if it.typ == "avd")
+        assert w.s.measures.items[gid].jahr == 2027
+        paths = {c.path for c in w.inputs.controls}
+        assert f"measures.items.{gid}.person" in paths and f"measures.items.{gid}.betrag" in paths
+        next(c for c in w.inputs.controls if c.path == f"measures.items.{gid}.betrag").spin.setValue(1800)
+        for _ in range(30):
+            app.processEvents()
+            __import__("time").sleep(0.02)
+        assert w.res.saldo > before
+        assert any(k.startswith("avd_") for k in w.res.rs)
+    finally:
+        w.dirty = False
+        w.close()

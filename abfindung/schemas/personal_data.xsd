@@ -417,6 +417,7 @@
                   <xs:simpleType>
                     <xs:restriction base="xs:string">
                       <xs:enumeration value="Basisrente"/>
+                      <xs:enumeration value="Altersvorsorgedepot"/>
                       <xs:enumeration value="Erhaltungsaufwand"/>
                       <xs:enumeration value="Immobilienkauf"/>
                       <xs:enumeration value="Spende"/>
@@ -425,7 +426,7 @@
                   </xs:simpleType>
                 </xs:attribute>
                 <xs:attribute name="jahr" type="xs:gYear" use="required"/>
-                <!-- Sonstige Gestaltung: Person, deren Einkommen gemindert wird -->
+                <!-- Sonstige Gestaltung: Person, deren Einkommen gemindert wird; Altersvorsorgedepot: Person des Vertrags -->
                 <xs:attribute name="person" type="PersonRefTyp" use="optional"/>
                 <!-- Immobilienkauf: AfA-Art -->
                 <xs:attribute name="afaArt" use="optional">

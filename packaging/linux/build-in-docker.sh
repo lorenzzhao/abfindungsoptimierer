@@ -18,3 +18,10 @@ docker run --rm \
         cp -r release/* /out/
         chown -R '"$(id -u):$(id -g)"' /out
     '
+
+# The .deb is made from the program folder on the host (needs dpkg-deb and fakeroot, no root rights).
+if command -v dpkg-deb >/dev/null && command -v fakeroot >/dev/null; then
+    "$ROOT/packaging/linux/build-deb.sh"
+else
+    echo "dpkg-deb/fakeroot not found: skipping the .deb (run packaging/linux/build-deb.sh on a Debian-based system)"
+fi

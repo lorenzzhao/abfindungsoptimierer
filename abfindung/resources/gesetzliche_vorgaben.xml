@@ -146,6 +146,54 @@
       <Quellenverweis quelle="Q_EStG">§ 10 Abs. 3 Satz 1 bis 3 EStG</Quellenverweis>
       <Hinweis>Geschätzt: Höchstbeitrag knappschaftliche RV 2026 (BBG 124.800 € × 24,7 %). 2025: 29.344 €. Prüfen.</Hinweis>
     </Param>
+    <Param id="avd_zulage_satz_1" bereich="Altersvorsorge" wertTyp="decimal" einheit="Anteil" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Zulagensatz auf die ersten Eigenbeiträge</Bezeichnung>
+      <Wert>0.5</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen.</Hinweis>
+    </Param>
+    <Param id="avd_zulage_grenze_1" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Eigenbeitrag, bis zu dem der erste Zulagensatz gilt</Bezeichnung>
+      <Wert>360</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen.</Hinweis>
+    </Param>
+    <Param id="avd_zulage_satz_2" bereich="Altersvorsorge" wertTyp="decimal" einheit="Anteil" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Zulagensatz auf weitere Eigenbeiträge</Bezeichnung>
+      <Wert>0.25</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen.</Hinweis>
+    </Param>
+    <Param id="avd_foerderhoechstbetrag" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: höchster geförderter Eigenbeitrag je Person und Jahr (Zulage und Sonderausgabenabzug)</Bezeichnung>
+      <Wert>1800</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage; § 10a EStG</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen. Der Sonderausgabenabzug wird als Eigenbeitrag bis zu diesem Betrag plus Zulage angenommen.</Hinweis>
+    </Param>
+    <Param id="avd_kinderzulage" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Kinderzulage je kindergeldberechtigtem Kind</Bezeichnung>
+      <Wert>300</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen.</Hinweis>
+    </Param>
+    <Param id="avd_kinderzulage_mindest_eigenbeitrag" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Mindest-Eigenbeitrag je Jahr für die Kinderzulage</Bezeichnung>
+      <Wert>300</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen. Genannt wird 25 € monatlich.</Hinweis>
+    </Param>
+    <Param id="avd_mindest_eigenbeitrag" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: Mindest-Eigenbeitrag je Jahr für die Zulage</Bezeichnung>
+      <Wert>120</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz, Zulage</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen.</Hinweis>
+    </Param>
+    <Param id="avd_hoechstbetrag_gesamt" bereich="Altersvorsorge" wertTyp="decimal" einheit="EUR_pro_Jahr" geprueft="false" gueltigAbJahr="2027">
+      <Bezeichnung>Altersvorsorgedepot: höchste Einzahlung je Person und Jahr</Bezeichnung>
+      <Wert>6840</Wert>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz</Quellenverweis>
+      <Hinweis>Aus Ratgeber- und Anbieterseiten, nicht aus dem Gesetzestext; später prüfen. Eine Quelle nennt 13.680 € bei zwei Verträgen; offen.</Hinweis>
+    </Param>
     <Param id="av_bav_steuerfrei_anteil_bbg" bereich="Altersvorsorge" wertTyp="decimal" einheit="Anteil" geprueft="false">
       <Bezeichnung>Steuerfreie bAV-Beiträge pro Jahr (Anteil BBG RV)</Bezeichnung>
       <Wert>0.08</Wert>
@@ -939,6 +987,12 @@ Fall AE = 0: ESt = v * satz(v+PV) (v &gt; 0).</Formel>
       <Quellenverweis quelle="Q_EStG">§ 10 Abs. 1 Nr. 2 Buchst. b, Abs. 3, § 11 Abs. 2, § 22 Nr. 1 Satz 3 Buchst. a Doppelbuchst. aa EStG</Quellenverweis>
       <Quellenverweis quelle="Q_AltZertG">§ 5a AltZertG</Quellenverweis>
     </Regel>
+    <Regel id="R_Altersvorsorgedepot" bereich="Altersvorsorge" geprueft="false">
+      <Bezeichnung>Altersvorsorgedepot (ab 2027)</Bezeichnung>
+      <Beschreibung>Nachfolger der Riester-Förderung. Zulage 50 % auf die ersten 360 € und 25 % auf weitere Eigenbeiträge bis 1.800 € im Jahr (höchstens 540 €), Kinderzulage 300 € je Kind, Mindest-Eigenbeitrag 120 €. Eigenbeiträge und Zulage sind als Sonderausgaben abziehbar, mit Günstigerprüfung: Die Steuerentlastung durch den Abzug wird um die Zulage gekürzt (höchstens bis zur vollen Steuerentlastung); die Zulage bleibt im Vertrag. Das Kapital ist bis zum Rentenalter gebunden, die Auszahlung wird nachgelagert besteuert. Die Werte stammen aus Ratgeberseiten und sind nicht am Gesetzestext geprüft.</Beschreibung>
+      <Quellenverweis quelle="Q_AltvRefG">Altersvorsorgereformgesetz (BT-Drucksache 21/4088)</Quellenverweis>
+      <Quellenverweis quelle="Q_EStG">§ 10a, §§ 79 ff. EStG</Quellenverweis>
+    </Regel>
     <Regel id="R_bAV_Ausscheiden" bereich="Altersvorsorge" geprueft="false">
       <Bezeichnung>bAV aus Anlass der Beendigung</Bezeichnung>
       <Beschreibung>Steuerfrei bis 4 % BBG-RV × Dienstjahre (max. 10), gekürzt um steuerfreie Beiträge nach § 3 Nr. 63 Satz 1 im Austrittsjahr und den 6 Vorjahren. Vereinbarung mit Arbeitgeber vor Fälligkeit. Spätere Leistungen steuerpflichtig.</Beschreibung>
@@ -1014,6 +1068,10 @@ Fall AE = 0: ESt = v * satz(v+PV) (v &gt; 0).</Formel>
     <Quelle id="Q_WaChG" art="Gesetz" onlineGeprueft="true">
       <Fundstelle>Wachstumschancengesetz, BGBl. 2024 I Nr. 108 (Fünftelregelung nicht mehr im Lohnsteuerabzug ab 2025)</Fundstelle>
       <Url>https://datenbank.nwb.de/Dokument/1093296</Url>
+    </Quelle>
+    <Quelle id="Q_AltvRefG" art="Gesetz" onlineGeprueft="false">
+      <Fundstelle>Altersvorsorgereformgesetz, Gesetzentwurf BT-Drucksache 21/4088 (Altersvorsorgedepot ab 2027)</Fundstelle>
+      <Url>https://dserver.bundestag.de/btd/21/040/2104088.pdf</Url>
     </Quelle>
     <Quelle id="Q_AltZertG" art="Gesetz" onlineGeprueft="false">
       <Fundstelle>Altersvorsorgeverträge-Zertifizierungsgesetz</Fundstelle>

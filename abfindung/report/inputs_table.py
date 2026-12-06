@@ -123,7 +123,7 @@ def rows(s) -> list[tuple[str, list[tuple[str, str, str, str]]]]:
     for gid, g in gestaltungen(s):
         base = f"measures.items.{gid}"
         names = g.params() + (["afa_art"] if g.typ == "kauf" else [])
-        if g.typ == "sonstige":
+        if g.typ in ("sonstige", "avd"):
             who = next((ps.label for ps in s.persons if ps.id == g.person), g.person)
             r.append((f"{g.label}: Person", who, "Angabe", s.xml_path_of(f"{base}.jahr")))
         r += [row(f"{base}.{n}", f"{g.label}: {MEASURE_LABELS.get(n, n)}", n, getattr(g, n)) for n in names]

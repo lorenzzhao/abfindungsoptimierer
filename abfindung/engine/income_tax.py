@@ -159,6 +159,10 @@ class UnitYear:
     basisrente_abzug: float = 0.0
     sonstige: float = 0.0  # deduction of other Gestaltungen (persons of the unit)
     av_frei: float = 0.0  # remaining room for Basisrente below the cap
+    avd_abzug: float = 0.0       # Altersvorsorgedepot: own contributions + Zulage deducted as special expenses
+    avd_zulage: float = 0.0      # Zulage credited to the contracts of this unit
+    avd_gewinn: float = 0.0      # Zulage valued with the Gegenwert of the contracts (counts in the Saldo)
+    avd_anrechnung: float = 0.0  # Günstigerprüfung: the tax relief of the deduction is reduced by the Zulage
     tariff: object = None
     kist_satz: float = 0.0
     divisor: int = 5
@@ -166,7 +170,7 @@ class UnitYear:
 
     @property
     def total(self) -> float:
-        return self.est + self.soli + self.kist
+        return self.est + self.soli + self.kist + self.avd_anrechnung
 
     @property
     def v(self) -> float:
@@ -203,6 +207,69 @@ def rv_contributions(ps, tl, year: int, rv_satz: float, rv_bbg: float) -> float:
 def basisrente_for(s, year: int) -> float:
     """Basisrente paid in the year (household, all entries)."""
     return sum(g.betrag for _, g in gestaltungen(s, "basisrente", year))
+
+
+AVD_START_YEAR = 2027  # the Altersvorsorgedepot starts on 1 January 2027
+
+
+def avd_amounts(s, tracer, ctx, year: int) -> dict:
+    """Altersvorsorgedepot of the household in a year: person id -> data of the contracts (R_Altersvorsorgedepot).
+
+    Computed once per year (cached in ``ctx``): own contribution within the subsidised maximum, Zulage (basic and
+    child Zulage, which goes once to the first eligible person with enough contributions) and the amount deductible
+    as special expenses (own contribution + Zulage). Values come from the legal XML, flagged as unchecked there.
+    """
+    cache = ctx.__dict__.setdefault("_avd_cache", {})
+    if year in cache:
+        return cache[year]
+    out: dict = {}
+    cache[year] = out
+    entries = [(gid, g) for gid, g in gestaltungen(s, "avd", year) if g.betrag]
+    if not entries:
+        return out
+    if year < AVD_START_YEAR:
+        ctx.warn(f"Altersvorsorgedepot {year}: das Altersvorsorgedepot gibt es erst ab {AVD_START_YEAR}; ohne Zulage und "
+                 "ohne Sonderausgabenabzug gerechnet.", ["R_Altersvorsorgedepot"])
+        return out
+    p = lambda pid: tracer.p(pid, year)  # noqa: E731
+    persons = s.persons[: 2 if s.married else 1]
+    kids = children_tax(s, year)
+    kid_given = False
+    for ps in persons:
+        mine = [(gid, g) for gid, g in entries if (g.person or persons[0].id) == ps.id]
+        if not mine:
+            continue
+        total = sum(g.betrag for _, g in mine)
+        gegenwert = sum(g.gegenwert * g.betrag for _, g in mine) / total
+        steps = []
+        if total > p("avd_hoechstbetrag_gesamt"):
+            ctx.warn(f"Altersvorsorgedepot {year} ({ps.label}): Einzahlung {fmt_eur(total)} übersteigt die Höchstgrenze "
+                     f"{fmt_eur(p('avd_hoechstbetrag_gesamt'))}.", ["R_Altersvorsorgedepot"])
+        eigen = min(total, p("avd_foerderhoechstbetrag"))
+        steps.append(f"{ps.label}: Einzahlung {fmt_eur(total)}, davon gefördert {fmt_eur(eigen)} "
+                     f"(höchstens {fmt_eur(p('avd_foerderhoechstbetrag'))}).")
+        alg = ctx.timelines[ps.id].alg_in_year(year) if ps.id in ctx.timelines else 0.0
+        eligible = ps.rv_pflichtig or alg > 0
+        grund = kind = 0.0
+        if not eligible:
+            steps.append("Nicht zulageberechtigt (nicht rentenversicherungspflichtig, kein ALG): nur Sonderausgabenabzug "
+                         "ohne Zulage angenommen.")
+        elif eigen < p("avd_mindest_eigenbeitrag"):
+            steps.append(f"Eigenbeitrag unter dem Mindestbetrag {fmt_eur(p('avd_mindest_eigenbeitrag'))}: keine Zulage.")
+        else:
+            g1 = p("avd_zulage_grenze_1")
+            grund = min(eigen, g1) * p("avd_zulage_satz_1") + max(0.0, eigen - g1) * p("avd_zulage_satz_2")
+            steps.append(f"Grundzulage: {fmt_pct(p('avd_zulage_satz_1'), 0)} × {fmt_eur(min(eigen, g1))} + "
+                         f"{fmt_pct(p('avd_zulage_satz_2'), 0)} × {fmt_eur(max(0.0, eigen - g1))} = {fmt_eur(grund)}")
+            if kids and not kid_given and eigen >= p("avd_kinderzulage_mindest_eigenbeitrag"):
+                kind = kids * p("avd_kinderzulage")
+                kid_given = True
+                steps.append(f"Kinderzulage: {kids} Kind(er) × {fmt_eur(p('avd_kinderzulage'))} = {fmt_eur(kind)} "
+                             "(einmal je Haushalt der ersten berechtigten Person zugeordnet).")
+        zulage = grund + kind
+        out[ps.id] = {"entries": mine, "total": total, "eigen": eigen, "zulage": zulage, "abzug": eigen + zulage,
+                      "gegenwert": gegenwert, "steps": steps, "label": ps.label}
+    return out
 
 
 def amount_for(s, typ: str, year: int) -> float:
@@ -400,8 +467,13 @@ def compute_unit_year(key: str, members: list, year: int, s, tracer, rs, ctx, jo
         tb.flag("unsicher")
         rs.add(tb.done(u.sonstige))
 
+    avd = [a for pid, a in avd_amounts(s, tracer, ctx, year).items() if pid in pids]
+    u.avd_abzug = sum(a["abzug"] for a in avd)
+    u.avd_zulage = sum(a["zulage"] for a in avd)
+    u.avd_gewinn = sum(a["zulage"] * a["gegenwert"] for a in avd)
+
     # 4.-7. tax ---------------------------------------------------------------------
-    u.v_ohne_kfb = gde - u.ae - sa - u.sonstige
+    u.v_ohne_kfb = gde - u.ae - sa - u.sonstige - u.avd_abzug
     n_k = children_tax(s, year)
     if joint or not tracer.legal.has("kind_freibetrag_saechlich_je_elternteil"):
         kfb_one = tracer.p("kind_freibetrag_gesamt_zusammen", year) * (1 if joint else 0.5)
@@ -438,6 +510,8 @@ def compute_unit_year(key: str, members: list, year: int, s, tracer, rs, ctx, jo
     tb = tracer.new(f"v_{suf}", f"Verbleibendes zvE v {year}", "EUR", grp)
     tb.rule("R_Fuenftel_Progressionsvorbehalt", "R_Guenstigerpruefung").child(f"einkuenfte_{suf}", f"sa_{suf}")
     tb.step(f"v = GdE {fmt_eur(gde)} − außerordentliche Einkünfte {fmt_eur(u.ae)} − Sonderausgaben {fmt_eur(sa)}"
+            + (f" − sonstige Gestaltungen {fmt_eur(u.sonstige)}" if u.sonstige else "")
+            + (f" − Altersvorsorgedepot {fmt_eur(u.avd_abzug)}" if u.avd_abzug else "")
             + (f" − Kinderfreibeträge {fmt_eur(u.kfb)}" if u.fb_gewaehlt else "") + f" = {fmt_eur(u.v)}")
     if u.v < 0 and u.pv > 0:
         tb.step("v ist negativ: das ALG wird zuerst mit dem negativen v verrechnet (BFH).")
@@ -496,9 +570,32 @@ def compute_unit_year(key: str, members: list, year: int, s, tracer, rs, ctx, jo
         tb.step("Keine Kirchensteuer (nicht kirchensteuerpflichtig).")
     rs.add(tb.done(u.kist))
 
+    if avd:
+        tb = tracer.new(f"avd_{suf}", f"Altersvorsorgedepot {year}: Zulage", "EUR", grp)
+        tb.rule("R_Altersvorsorgedepot").flag("unsicher")
+        for pid_a in avd:
+            for gid, g in pid_a["entries"]:
+                tb.s(f"measures.items.{gid}.betrag", g.label)
+            for st in pid_a["steps"]:
+                tb.step(st)
+        for pid_ in ("avd_zulage_satz_1", "avd_zulage_grenze_1", "avd_zulage_satz_2", "avd_foerderhoechstbetrag",
+                     "avd_mindest_eigenbeitrag", "avd_hoechstbetrag_gesamt"):
+            tb.p(pid_, year)
+        tb.step(f"Sonderausgabenabzug: Eigenbeitrag + Zulage = {fmt_eur(u.avd_abzug)} mindert das zu versteuernde "
+                "Einkommen (Teil der Sonderausgaben).")
+        if u.avd_abzug:
+            relief = u.tax_for(extra_income=u.avd_abzug) - (u.est + u.soli + u.kist)
+            u.avd_anrechnung = max(0.0, min(relief, u.avd_zulage))
+            tb.step(f"Günstigerprüfung: Steuerentlastung durch den Abzug {fmt_eur(max(0.0, relief))}, Zulage "
+                    f"{fmt_eur(u.avd_zulage)} → die Entlastung wird um {fmt_eur(u.avd_anrechnung)} gekürzt; die Zulage "
+                    "bleibt im Vertrag (gebundenes Vermögen bis zum Rentenalter, spätere Auszahlung steuerpflichtig).")
+        rs.add(tb.done(u.avd_zulage))
+
     tb = tracer.new(f"steuer_{suf}", f"Steuer gesamt {year} (ESt + Soli + KiSt)", "EUR", grp)
-    tb.child(f"est_{suf}", f"soli_{suf}", f"kist_{suf}", f"nullgrenze_{suf}")
-    tb.step(f"{fmt_eur(u.est)} + {fmt_eur(u.soli, 2)} + {fmt_eur(u.kist, 2)} = {fmt_eur(u.total, 2)}")
+    tb.child(f"est_{suf}", f"soli_{suf}", f"kist_{suf}", f"nullgrenze_{suf}", *([f"avd_{suf}"] if avd else []))
+    tb.step(f"{fmt_eur(u.est)} + {fmt_eur(u.soli, 2)} + {fmt_eur(u.kist, 2)}"
+            + (f" + Kürzung der Entlastung (Altersvorsorgedepot) {fmt_eur(u.avd_anrechnung, 2)}" if avd else "")
+            + f" = {fmt_eur(u.total, 2)}")
     rs.add(tb.done(u.total))
 
     # Ä7: Nullgrenze for every year

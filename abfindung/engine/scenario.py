@@ -213,13 +213,16 @@ def run(s, legal, explain: bool = True, extras: bool = True) -> Result:
                  "100 % = Freizeit so viel wert wie das Gehalt). Die Steuer auf das Gehalt steckt immer voll in der ESt.")
         rs.add(tbs.done(sal))
 
+        avd_gain = sum(unit_years[(k, y)].avd_gewinn for k in year_keys[y])
         gegenwert_by_year[y] = gw
-        sy = alg - tax - kv - cost + sal
+        sy = alg - tax - kv - cost + sal + avd_gain
         tb = tracer.new(f"saldo_{y}", f"Saldo {y}", "EUR", "Saldo")
         tb.child(*[f"alg_{ps.id}_{y}" for ps in s.persons], f"steuer_{y}",
-                 *[f"kv_{ps.id}_{y}" for ps in s.persons], f"aufwand_{y}", f"gehalt_netto_{y}")
+                 *[f"kv_{ps.id}_{y}" for ps in s.persons], f"aufwand_{y}", f"gehalt_netto_{y}",
+                *[f"avd_{k}{y}" for k in year_keys[y] if f"avd_{k}{y}" in rs])
         tb.step(f"ALG {fmt_eur(alg)} − Steuer {fmt_eur(tax)} − eigene KV/PV {fmt_eur(kv)} − Aufwand {fmt_eur(cost)}"
                 + f" + Gehalt im Saldo {fmt_eur(sal)}"
+                + (f" + Zulage Altersvorsorgedepot {fmt_eur(avd_gain)}" if avd_gain else "")
                 + f" = {fmt_eur(sy)}")
         rs.add(tb.done(sy))
         saldo_by_year[y], tax_by_year[y], alg_by_year[y], kv_by_year[y] = sy, tax, alg, kv

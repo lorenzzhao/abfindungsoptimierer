@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from datetime import date
 
@@ -102,8 +103,12 @@ def main(argv=None) -> int:
     if a.compact:
         for v in rep["ergebnisse"].values():
             v.pop("rechenweg", None)
-    json.dump(rep, sys.stdout, ensure_ascii=False, indent=2)
-    print()
+    try:
+        json.dump(rep, sys.stdout, ensure_ascii=False, indent=2)
+        print()
+        sys.stdout.flush()
+    except BrokenPipeError:  # e.g. "... | head": the reader is gone, not an error
+        os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stdout.fileno())
     return 0
 
 

@@ -62,6 +62,11 @@ MEANINGS: list[tuple[str, str]] = [
     (r"^sa_",
      "Alle Sonderausgaben des Jahres: Vorsorgeaufwendungen, Kinderbetreuungskosten, Spenden (oder mindestens der "
      "Pauschbetrag). Sie werden vom Gesamtbetrag der Einkünfte abgezogen."),
+    (r"^avd_",
+     "Das Altersvorsorgedepot dieses Jahres (ab 2027): die staatliche Zulage auf die Eigenbeiträge. Der Betrag ist "
+     "gebundenes Vermögen im Depot; Eigenbeitrag und Zulage mindern als Sonderausgaben das zu versteuernde Einkommen, die "
+     "Steuerentlastung wird (Günstigerprüfung) um die Zulage gekürzt. Die Werte der Förderung sind noch nicht am "
+     "Gesetzestext geprüft."),
     (r"^sonstige_",
      "Der abziehbare Teil der „Sonstigen Gestaltungen“ dieses Jahres. Er mindert das Einkommen der gewählten "
      "Person; die Abziehbarkeit ist eine eigene Angabe und wird nicht vom Programm geprüft."),

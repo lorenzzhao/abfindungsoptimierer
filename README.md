@@ -32,7 +32,7 @@ liegen nur als Testdaten in `tests/fixtures/`.
 Die Oberfläche hat drei Bereiche:
 
 1. **Stellschrauben** (links): alle persönlichen Werte und Gestaltungen, die wichtigsten als Schieberegler
-   (Gehalt je Jahr, Abfindungshöhe, Zahlungsmonat, Austrittsdatum, Meldedatum, ALG-Höhe, Basisrente …).
+   (Gehalt je Jahr, Abfindungshöhe, Zahlungsmonat, Austrittsdatum, Meldedatum, ALG-Höhe, Basisrente, Altersvorsorgedepot …).
    Jeder Wert zeigt seine Herkunft (*Angabe, Annahme, abgeleitet, Planung …*); unsichere Werte sind
    orange markiert. Tooltips nennen Regel-IDs, Paragraphen und Quellen-Links. Der **Familienstand** (Tab
    „Steuerpflichtige(r)“) steuert den Tab „Ehepartner“: nur bei „verheiratet“ sichtbar und dann immer Teil der
@@ -79,6 +79,9 @@ packaging/linux/build-in-docker.sh
 ```
 
 Ergebnis in `release/`: `Abfindungsoptimierer-<Version>-x86_64.AppImage`, `abfindungsoptimierer-<Version>-linux-x86_64.tar.gz`,
+das Debian-/Ubuntu-Paket `abfindungsoptimierer_<Version>_amd64.deb` (wird auf dem Rechner mit `dpkg-deb` und `fakeroot` aus dem
+Programmordner gebaut, `packaging/linux/build-deb.sh`; Installation mit `sudo apt install ./abfindungsoptimierer_<Version>_amd64.deb`,
+Programm unter `/opt/abfindungsoptimierer`, Start mit `abfindungsoptimierer` bzw. `abfindungsoptimierer-cli`),
 das Quellcode-Archiv `abfindungsoptimierer-<Version>-source.tar.gz`, die Quellen der LGPL-/GPL-Komponenten in `release/sources/`
 und `SHA256SUMS.txt` (siehe *Release*). Der Build verwendet ein festgelegtes Python (python-build-standalone) und festgelegte
 Paketversionen (`packaging/pins.json`, `packaging/release-constraints.txt`), führt die Tests aus, sammelt mit
@@ -102,8 +105,8 @@ an derselben Stelle“). Die Adresse steht in `abfindung/legal.py` (`SOURCE_URL`
 1. Version in `pyproject.toml` und `abfindung/__init__.py` setzen, committen, Tag anlegen und pushen:
 
    ```bash
-   git tag -a v0.9.1 -m "Version 0.9.1"
-   git push origin master v0.9.1
+   git tag -a v0.9.2 -m "Version 0.9.2"
+   git push origin master v0.9.2
    ```
 
 2. Aus dem sauberen Stand des Tags bauen: `packaging/linux/build-in-docker.sh` (Ergebnis in `release/`).
@@ -111,7 +114,7 @@ an derselben Stelle“). Die Adresse steht in `abfindung/legal.py` (`SOURCE_URL`
    Versionsliste, `SHA256SUMS.txt` und jede Datei aus `release/sources/`:
 
    ```bash
-   gh release create v0.9.1 --title "Abfindungsoptimierer 0.9.1" release/*.AppImage release/*.tar.gz release/*.txt release/sources/*
+   gh release create v0.9.2 --title "Abfindungsoptimierer 0.9.2" release/*.AppImage release/*.tar.gz release/*.deb release/*.txt release/sources/*
    ```
 
 4. Die Quellarchive mindestens drei Jahre auf der Release-Seite lassen.
@@ -230,12 +233,18 @@ Dateien werden beim Laden auf die Herkunft „abgeleitet“ umgestellt.
 - **KV nach Zahlungsmonat:** Zahlung während einer Beschäftigung kostet keinen Mehrbeitrag; bei Verteilung zählen nur
   Monate mit freiwilliger Versicherung. Neuer Wert „KV-Mehrbeitrag durch die Abfindung“.
 - **Neue Beschäftigung:** KV-Status im Rechenweg, Warnung bei Beginn vor der Arbeitslosmeldung.
-- **Gestaltungen als Einträge** (Tab „Gestaltungen“): Basisrente, Erhaltungsaufwand, Spende, Immobilienkauf und
-  „Sonstige Gestaltung“ (eigene Bezeichnung, Betrag, abziehbarer Anteil, Standard 100 %; mindert das Einkommen der
+- **Gestaltungen als Einträge** (Tab „Gestaltungen“): Basisrente, Altersvorsorgedepot, Erhaltungsaufwand, Spende,
+  Immobilienkauf und „Sonstige Gestaltung“ (eigene Bezeichnung, Betrag, abziehbarer Anteil, Standard 100 %; mindert das Einkommen der
   gewählten Person). Jede Art mehrfach und je Jahr; je Eintrag Zahlungsmonat (Liquidität) und Gegenwert. Gespeichert
   als `Planung/Massnahmen/Massnahme` (immer mit Parameter `gegenwert`; Elemente im alten Format werden beim Laden
   entfernt). Bei der Basisrente zeigt der Eintrag die Nullgrenze des Jahres; der Optimierer schlägt je Jahr eine
   Basisrente bis zur Nullgrenze vor (gedeckelt durch den Höchstbetrag) und legt dafür bei Bedarf einen Eintrag an.
+- **Altersvorsorgedepot** (ab 2027, Nachfolger der Riester-Förderung): Eigenbeitrag je Person und Jahr; Zulage
+  (50 % auf die ersten 360 €, 25 % bis 1.800 €, Kinderzulage 300 € je Kind einmal je Haushalt, Mindest-Eigenbeitrag
+  120 €), Eigenbeitrag plus Zulage als Sonderausgabenabzug mit Günstigerprüfung (die Steuerentlastung wird um die
+  Zulage gekürzt). Das Kapital ist gebunden (Gegenwert), die Zulage zählt im Saldo mit dem Gegenwert. **Die
+  gesetzlichen Werte stammen aus Ratgeberseiten und sind noch nicht am Gesetzestext geprüft** (in den rechtlichen
+  Vorgaben als „ungeprüft“ markiert); der Optimierer verändert diese Einträge nicht.
 - **Kein Austritt** je Person (Haken „Scheidet aus“ im Personen-Tab): Die Beschäftigung läuft im ganzen Horizont
   weiter (Gehalt, Arbeitnehmeranteile KV/PV); Abfindung, ALG, Sperrzeit und neue Beschäftigung entfallen, die Werte
   bleiben gespeichert. Ohne jeden Austritt beginnt der Horizont mit dem Stand der Daten.
